@@ -1,0 +1,24 @@
+{
+  "_comment": "Pterodactyl Egg - Minecraft Bedrock | by PanduAsmara",
+  "meta": { "version": "PTDL_v2", "update_url": null },
+  "name": "Minecraft Bedrock",
+  "author": "frasyapanduasmara@gmail.com",
+  "description": "Minecraft Bedrock Edition - Support Mobile, Console, Windows 10/11",
+  "features": [],
+  "docker_images": { "Bedrock": "ghcr.io/pterodactyl/yolks:debian" },
+  "startup": "./bedrock_server",
+  "config": {
+    "files": "{\"server.properties\":{\"parser\":\"properties\",\"find\":{\"server-port\":\"{{server.build.default.port}}\"}}}",
+    "startup": "{\"done\":\"Server started\"}",
+    "logs": "{\"custom\":false,\"location\":\"\"}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\napt update && apt install -y curl unzip\nURL=$(curl -s -A 'Mozilla/5.0' https://www.minecraft.net/en-us/download/server/bedrock | grep -o 'https://minecraft.azureedge.net/bin-linux/[^\"]*' | head -1)\n[ -z \"$URL\" ] && URL='https://minecraft.azureedge.net/bin-linux/bedrock-server-1.20.81.01.zip'\ncurl -sSL -o bedrock-server.zip \"$URL\"\nunzip -o bedrock-server.zip && rm bedrock-server.zip\nchmod +x bedrock_server",
+      "container": "ghcr.io/pterodactyl/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": []
+}

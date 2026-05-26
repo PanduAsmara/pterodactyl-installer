@@ -1,0 +1,46 @@
+{
+  "_comment": "Pterodactyl Egg - PaperMC | by PanduAsmara",
+  "meta": { "version": "PTDL_v2", "update_url": null },
+  "name": "Minecraft Paper",
+  "author": "frasyapanduasmara@gmail.com",
+  "description": "PaperMC - High Performance Minecraft Server dengan Plugin Support",
+  "features": ["eula", "java_version"],
+  "docker_images": {
+    "Java 17": "ghcr.io/pterodactyl/yolks:java_17",
+    "Java 21": "ghcr.io/pterodactyl/yolks:java_21"
+  },
+  "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -Dterminal.jline=false -Dterminal.ansi=true -jar {{SERVER_JARFILE}}",
+  "config": {
+    "files": "{\"server.properties\":{\"parser\":\"properties\",\"find\":{\"server-ip\":\"0.0.0.0\",\"enable-query\":\"true\",\"server-port\":\"{{server.build.default.port}}\",\"query.port\":\"{{server.build.default.port}}\"}}}",
+    "startup": "{\"done\":\"]: Done\",\"userInteraction\":[\"Go to eula.txt\"]}",
+    "logs": "{\"custom\":true,\"location\":\"logs/latest.log\"}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\napt update && apt install -y curl python3\nVERSION=${MINECRAFT_VERSION:-1.20.4}\nBUILD=$(curl -s \"https://api.papermc.io/v2/projects/paper/versions/${VERSION}/builds\" | python3 -c \"import sys,json; d=json.load(sys.stdin); b=d.get('builds',[]); print(b[-1]['build'] if b else '')\")\n[ -z \"$BUILD\" ] && echo \"ERROR: PaperMC ${VERSION} tidak ditemukan!\" && exit 1\ncurl -sSL -o ${SERVER_JARFILE} \"https://api.papermc.io/v2/projects/paper/versions/${VERSION}/builds/${BUILD}/downloads/paper-${VERSION}-${BUILD}.jar\"\necho 'eula=true' > eula.txt",
+      "container": "ghcr.io/pterodactyl/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Server Jar File",
+      "env_variable": "SERVER_JARFILE",
+      "default_value": "server.jar",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+      "field_type": "text"
+    },
+    {
+      "name": "Minecraft Version",
+      "env_variable": "MINECRAFT_VERSION",
+      "default_value": "1.20.4",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|between:3,15",
+      "field_type": "text"
+    }
+  ]
+}
