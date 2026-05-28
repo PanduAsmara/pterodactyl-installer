@@ -1,4 +1,22 @@
 #!/bin/bash
+
+if [[ "${BASH_SOURCE[0]}" == /dev/fd/* ]] || [[ "${BASH_SOURCE[0]}" == /proc/self/fd/* ]]; then
+    TMP_DIR="/opt/pterodactyl-installer"
+
+    rm -rf "$TMP_DIR"
+
+    apt-get update -y >/dev/null 2>&1
+    apt-get install -y git curl >/dev/null 2>&1
+
+    git clone https://github.com/PanduAsmara/pterodactyl-installer "$TMP_DIR" >/dev/null 2>&1
+
+    cd "$TMP_DIR" || exit 1
+
+    chmod +x install.sh
+
+    exec bash install.sh
+fi
+
 # ============================================================
 # PTERODACTYL PANEL INSTALLER - Main Script
 # Project by PanduAsmara
